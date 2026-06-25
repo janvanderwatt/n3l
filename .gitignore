@@ -1,0 +1,5 @@
+.deploy/
+*.tar.gz
+Thumbs.db
+.DS_Store
+n3l-linode-ddns.env

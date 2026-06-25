@@ -1,0 +1,11 @@
+[Unit]
+Description=Run N3L Linode DNS updater every 5 minutes
+
+[Timer]
+OnBootSec=1m
+OnUnitActiveSec=5m
+AccuracySec=30s
+Unit=n3l-linode-ddns.service
+
+[Install]
+WantedBy=timers.target

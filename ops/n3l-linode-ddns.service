@@ -1,0 +1,14 @@
+[Unit]
+Description=Update Linode DNS A record for n3l.lightcat.org
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/n3l-linode-ddns.env
+ExecStart=/usr/local/sbin/n3l-linode-ddns-update
+DynamicUser=true
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Us | N3L Design</title>
+  <meta name="description" content="Contact N3L Design to discuss a trailer, BBQ, metal art or custom fabrication project.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav" aria-label="Primary navigation">
+      <a class="brand" href="/">N3L Design</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <div class="nav-links" id="nav-links">
+        <a href="/">Home</a>
+        <a href="/bbq/">BBQ</a>
+        <a href="/trailers/">Trailers</a>
+        <a href="/gallery/">Gallery</a>
+        <a href="/art/">Art</a>
+        <a aria-current="page" href="/contact-us/">Contact Us</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-title">
+      <p class="eyebrow">Contact Us</p>
+      <h1>Questions &amp; Estimates</h1>
+      <p>We'd love to hear from you. Please reach out at your convenience so we can discuss your project.</p>
+    </section>
+
+    <section class="section contact-layout">
+      <div>
+        <img class="contact-image" src="/assets/images/contact-placeholder.svg" alt="Trailer design illustration">
+        <div class="hours">
+          <h2>Hours</h2>
+          <p>Monday - Friday: 8am - 5pm</p>
+          <p>Saturday - Sunday: Closed</p>
+        </div>
+      </div>
+
+      <form class="contact-form" data-static-contact>
+        <label>
+          Name
+          <input name="name" autocomplete="name" required>
+        </label>
+        <label>
+          Email
+          <input type="email" name="email" autocomplete="email" required>
+        </label>
+        <label>
+          Project details
+          <textarea name="message" rows="7" required></textarea>
+        </label>
+        <button type="submit">Prepare Enquiry</button>
+        <p class="form-note" role="status">This static form is ready for a mail or backend integration. It will not send messages until a contact destination is configured.</p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 N3L Design - All Rights Reserved.</p>
+  </footer>
+
+  <script src="/assets/site.js" defer></script>
+</body>
+</html>
