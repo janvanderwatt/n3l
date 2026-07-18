@@ -3,3 +3,5 @@
 Thumbs.db
 .DS_Store
 n3l-linode-ddns.env
+n3l-porkbun-ddns.env
+secrets

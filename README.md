@@ -1,6 +1,6 @@
 ﻿# N3L static site
 
-Self-contained static version of the public N3L Design site for deployment behind Caddy at `n3l.lightcat.org`.
+Self-contained static version of the public N3L Design site for deployment behind Caddy at `n3l.com.au`.
 
 ## Contents
 
@@ -37,10 +37,27 @@ Or with PowerShell:
 Optional overrides:
 
 ```powershell
-.\scripts\deploy.ps1 -HostAlias gcc-ebennel-202606a_n3l -RemoteRoot /home/www/public -SiteUrl https://n3l.lightcat.org
+.\scripts\deploy.ps1 -HostAlias gcc-ebennel-202606a_n3l -RemoteRoot /home/www/public -SiteUrl https://n3l.com.au
 ```
 
 The deploy script replaces the contents of `/home/www/public` with the local `public/` directory. It requires the SSH alias to work and the remote user to have passwordless `sudo`.
+
+## Current live setup
+
+As of July 2026, the live server is configured like this:
+
+- Primary public hosts: `n3l.com.au` and `www.n3l.com.au`
+- Legacy aliases still served by Caddy: `n3l.lightcat.org` and `n3l.webhop.org`
+- Static site root on server: `/home/www/public`
+- Caddy config file: `/etc/caddy/Caddyfile`
+- Dynamic DNS provider: Porkbun
+- DDNS service: `n3l-porkbun-ddns.service`
+- DDNS timer: `n3l-porkbun-ddns.timer`
+- DDNS env file: `/etc/n3l-porkbun-ddns.env`
+- DDNS record targets: wildcard plus apex (`PORKBUN_RECORD_NAMES=*,@`)
+- Repo-managed DDNS assets: `ops/porkbun-ddns-update.sh`, `ops/n3l-porkbun-ddns.service`, `ops/n3l-porkbun-ddns.timer`, `ops/n3l-porkbun-ddns.env.example`
+
+The repo still contains older Linode DDNS helper files under `ops/` for migration history. The current `scripts/bootstrap-server.ps1` path is now Porkbun-based.
 
 ## First-time Caddy setup
 
@@ -73,17 +90,7 @@ sudo find /home/www -type f -exec chmod 644 {} \;
 Edit `/etc/caddy/Caddyfile`:
 
 ```caddyfile
-n3l.lightcat.org {
-	root * /home/www/public
-	encode zstd gzip
-	file_server
-}
-```
-
-During migration you can also include the old hostname as an alias:
-
-```caddyfile
-n3l.lightcat.org, n3l.webhop.org {
+n3l.com.au, www.n3l.com.au, n3l.lightcat.org, n3l.webhop.org {
 	root * /home/www/public
 	encode zstd gzip
 	file_server
@@ -97,11 +104,49 @@ sudo caddy validate --config /etc/caddy/Caddyfile
 sudo systemctl reload caddy
 ```
 
-Make sure DNS for `n3l.lightcat.org` points to this server before expecting HTTPS certificates to issue successfully.
+Make sure DNS for `n3l.com.au` and `www.n3l.com.au` points to this server before expecting HTTPS certificates to issue successfully. Caddy will not obtain certificates for names that are not both configured in the Caddyfile and resolving to this host.
 
 ## Dynamic DNS
 
-`n3l.lightcat.org` is managed in Linode DNS. Caddy serves the site, while a small systemd timer keeps the `n3l` A record pointed at the server's current public IPv4 address.
+Production now uses Porkbun DNS. Caddy serves the site, while a small systemd timer keeps both the wildcard and apex A records for `n3l.com.au` pointed at the server's current public IPv4 address.
+
+Current live DDNS settings on the server are:
+
+```dotenv
+PORKBUN_DOMAIN=n3l.com.au
+PORKBUN_RECORD_TYPE=A
+PORKBUN_TTL=600
+PORKBUN_RECORD_NAMES=*,@
+```
+
+Fresh Ubuntu server prerequisites:
+
+- Caddy installed and enabled
+- `curl` installed
+- `jq` installed
+- Ports 80 and 443 reachable from the public internet
+- Porkbun authoritative nameservers already delegated for `n3l.com.au`
+- Porkbun API key and secret key created and allowed to manage `n3l.com.au`
+
+Fresh server DDNS install checklist:
+
+1. Copy `ops/n3l-porkbun-ddns.env.example` to ignored file `ops/n3l-porkbun-ddns.env` and fill in the real API key and secret.
+2. From Windows, run `./scripts/bootstrap-server.ps1` to upload the Porkbun updater, install the systemd units, install `curl` and `jq` if missing, and start the timer.
+3. On the server, confirm with `sudo systemctl status n3l-porkbun-ddns.service --no-pager`.
+4. Confirm the journal shows `created`, `good`, or `nochg` for both `*` and `n3l.com.au`.
+
+The important operational lesson from this migration is that DNS alone is not enough for HTTPS cutover. A fresh server must have all public hostnames present in `/etc/caddy/Caddyfile` before Caddy can obtain certificates for them. We saw SSL protocol errors until `n3l.com.au` and `www.n3l.com.au` were added to the Caddy site block and Caddy was reloaded.
+
+Operational files for the current Porkbun path live under `ops/`:
+
+- `ops/porkbun-ddns-update.sh`
+- `ops/n3l-porkbun-ddns.service`
+- `ops/n3l-porkbun-ddns.timer`
+- `ops/n3l-porkbun-ddns.env.example`
+
+### Historical Linode notes
+
+The repo still contains the older Linode DDNS assets:
 
 Operational files live under `ops/`:
 
@@ -110,7 +155,9 @@ Operational files live under `ops/`:
 - `ops/n3l-linode-ddns.timer`
 - `ops/n3l-linode-ddns.env.example`
 
-On the server, create `/etc/n3l-linode-ddns.env` from the example and fill in the Linode API token. The token needs permission to read domains and create/update domain records for `lightcat.org`.
+Those files document the earlier `lightcat.org` setup, not the current production DNS path.
+
+If you do need the old Linode path for reference, the server-side env file was `/etc/n3l-linode-ddns.env`, and the token needed permission to read domains and create or update the relevant `lightcat.org` records.
 
 ```bash
 sudo install -o root -g root -m 0600 /dev/null /etc/n3l-linode-ddns.env
@@ -128,7 +175,7 @@ sudo systemctl status n3l-linode-ddns.service --no-pager
 
 Successful updater output starts with `created` when the record was missing, `good` when the record changed, or `nochg` when the current public IP already matches the DNS record.
 
-To install or refresh the DDNS updater from this repo in one step, keep the real token in ignored file `ops/n3l-linode-ddns.env`, then run from Windows:
+To install or refresh that older Linode DDNS updater from this repo in one step, keep the real token in ignored file `ops/n3l-linode-ddns.env`, then run from Windows:
 
 ```powershell
 .\scripts\bootstrap-server.ps1

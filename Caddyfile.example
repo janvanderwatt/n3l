@@ -1,4 +1,4 @@
-n3l.lightcat.org, n3l.webhop.org {
+n3l.com.au, www.n3l.com.au, n3l.lightcat.org, n3l.webhop.org {
 	root * /home/www/public
 	encode zstd gzip
 	file_server
